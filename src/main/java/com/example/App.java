@@ -8,7 +8,7 @@ import java.nio.*;
 
 import static org.lwjgl.glfw.Callbacks.*;
 import static org.lwjgl.glfw.GLFW.*;
-import static org.lwjgl.opengl.GL11.*;
+import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.system.MemoryStack.*;
 import static org.lwjgl.system.MemoryUtil.*;
 
@@ -27,10 +27,11 @@ public class App {
 		switch(newScene){
 			case 0:
 				currentScene = new LevelEditorScene();
-				//currentScene.init()
+				currentScene.init();
 				break;
 			case 1:
 				currentScene = new LevelScene();
+				currentScene.init();
 				break;
 			default:
 				assert false : "Unknown scene " + newScene + "'";
@@ -56,7 +57,7 @@ public class App {
 		// Setup an error callback. The default implementation
 		// will print the error message in System.err.
 		GLFWErrorCallback.createPrint(System.err).set();
-
+			
 		// Initialize GLFW. Most GLFW functions will not work before doing this.
 		if ( !glfwInit() )
 			throw new IllegalStateException("Unable to initialize GLFW");
@@ -77,7 +78,7 @@ public class App {
 			if ( key == GLFW_KEY_ESCAPE && action == GLFW_RELEASE )
 				glfwSetWindowShouldClose(window, true); // We will detect this in the rendering loop
 		});
-
+			
 		// Get the thread stack and push a new frame
 		try ( MemoryStack stack = stackPush() ) {
 			IntBuffer pWidth = stack.mallocInt(1); // int*
@@ -103,6 +104,7 @@ public class App {
 		// Make the OpenGL context current
 		glfwMakeContextCurrent(window);
 		// Enable v-sync
+		GL.createCapabilities();
 		glfwSwapInterval(1);
 
 		// Make the window visible
@@ -116,7 +118,7 @@ public class App {
 		// LWJGL detects the context that is current in the current thread,
 		// creates the GLCapabilities instance and makes the OpenGL
 		// bindings available for use.
-		GL.createCapabilities();
+	
 		float beginTime = Time.getTime();
 		float endTime = Time.getTime();
 		float dt = -1.0f;
