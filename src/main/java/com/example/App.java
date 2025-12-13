@@ -5,7 +5,8 @@ import org.lwjgl.opengl.*;
 import org.lwjgl.system.*;
 
 import java.nio.*;
-
+import java.util.*;
+import java.io.*;
 import static org.lwjgl.glfw.Callbacks.*;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
@@ -21,11 +22,11 @@ public class App {
 	private boolean fadeToBlack = false;
 	private float rChange = 0.03f,gChange = 0.02f,bChange = 0.01f;
 	private int spaceCounter = 0;
-	public void run() {
+	public void run(Scanner Fil) {
 		System.out.println("Hello LWJGL " + Version.getVersion() + "!");
 
 		init();
-		loop();
+		loop(Fil);
 
 		// Free the window callbacks and destroy the window
 		glfwFreeCallbacks(window);
@@ -93,7 +94,7 @@ public class App {
 		glfwShowWindow(window);
 	}
 
-	private void loop() {
+	private void loop(Scanner filen) {
 		// This line is critical for LWJGL's interoperation with GLFW's
 		// OpenGL context, or any context that is managed externally.
 		// LWJGL detects the context that is current in the current thread,
@@ -154,11 +155,43 @@ public class App {
 			// invoked during this call.
 			glfwPollEvents();
 		}
-		System.out.println("You held space for " + spaceCounter + " frames");      
+		
+		if(filen.hasNextInt()){
+			int highscore = filen.nextInt();
+			if(spaceCounter < highscore){
+				try {
+					highscore = spaceCounter;
+					FileWriter myWriter = new FileWriter("High_score.txt");
+					myWriter.write( highscore + " Current highscore ");
+					myWriter.close();  // must close manually
+					System.out.println("Successfully wrote to the file.");
+    		} catch (IOException e) {
+      			System.out.println("An error occurred.");
+				}                                                                
+				       
+		}System.out.println("Your score: " + spaceCounter + "\nHighscore: " + highscore);
+		}else{ 
+			int highscore = 0      ;
+			try {	
+					highscore = spaceCounter;
+					FileWriter myWriter = new FileWriter("High_sc       ore.txt");     
+					myWriter.write(  spaceCounter + " Current highscore " );
+					myWriter.close();  // must close manually
+					System.out.println(" Successfully wrote to the file.");              
+    		} catch (IOException e) {
+      			System.out.println("An error occurred.");
+				}
+				System.out.println("Your score: " + spaceCounter + "\nHighscore: " + highscore);
+		}
+		
 	}
 
-	public static void main(String[] args) {
-		new App().run();
+	public static void main(String[] args) throws IOException {
+		
+		File minFil = new File("High_score.txt");
+		minFil.createNewFile();
+		Scanner fil = new Scanner(minFil);
+		new App().run(fil);
 	}
 
 }
