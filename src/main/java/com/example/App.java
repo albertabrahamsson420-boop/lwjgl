@@ -5,8 +5,7 @@ import org.lwjgl.opengl.*;
 import org.lwjgl.system.*;
 
 import java.nio.*;
-import java.util.*;
-import java.io.*;
+
 import static org.lwjgl.glfw.Callbacks.*;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
@@ -18,15 +17,31 @@ public class App {
 	// The window handle
 	private long window;
 	private String title;
-	private float r = 1,g = 1,b = 1,a = 1;
-	private boolean fadeToBlack = false;
-	private float rChange = 0.03f,gChange = 0.02f,bChange = 0.01f;
-	private int spaceCounter = 0;
-	public void run(Scanner Fil) {
+	public static float r = 1,g = 1,b = 1,a = 1;
+	
+	//private float rChange = 0.03f,gChange = 0.02f,bChange = 0.01f;
+	//private int spaceCounter = 0;
+	
+	private static Scene currentScene;
+	public static void ChangeScene(int newScene){
+		switch(newScene){
+			case 0:
+				currentScene = new LevelEditorScene();
+				//currentScene.init()
+				break;
+			case 1:
+				currentScene = new LevelScene();
+				break;
+			default:
+				assert false : "Unknown scene " + newScene + "'";
+				break;
+		}
+	}
+	public void run() {
 		System.out.println("Hello LWJGL " + Version.getVersion() + "!");
 
 		init();
-		loop(Fil);
+		loop();
 
 		// Free the window callbacks and destroy the window
 		glfwFreeCallbacks(window);
@@ -36,7 +51,7 @@ public class App {
 		glfwTerminate();
 		glfwSetErrorCallback(null).free();
 	}
-
+	
 	private void init() {
 		// Setup an error callback. The default implementation
 		// will print the error message in System.err.
@@ -92,106 +107,50 @@ public class App {
 
 		// Make the window visible
 		glfwShowWindow(window);
+		App.ChangeScene(0);
 	}
 
-	private void loop(Scanner filen) {
+	private void loop() {
 		// This line is critical for LWJGL's interoperation with GLFW's
 		// OpenGL context, or any context that is managed externally.
 		// LWJGL detects the context that is current in the current thread,
 		// creates the GLCapabilities instance and makes the OpenGL
 		// bindings available for use.
 		GL.createCapabilities();
-
+		float beginTime = Time.getTime();
+		float endTime = Time.getTime();
+		float dt = -1.0f;
 		// Set the clear color
 		
         
 		// Run the rendering loop until the user has attempted to close
 		// the window or has pressed the ESCAPE key.
 		while ( !glfwWindowShouldClose(window) ) {
-			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // clear the framebuffer
+			
 			if(KeyListener.isKeyPressed(GLFW_KEY_ESCAPE)){
 						glfwSetWindowShouldClose(window, true);
 					}
 
-			if(KeyListener.isKeyPressed(GLFW_KEY_SPACE)){
-				fadeToBlack = true;
-				// if(fadeToBlack){
-				// 	fadeToBlack = false;
-				// }else{
-				// 	fadeToBlack = true;
-				// }
-				spaceCounter += 1;
-			}
-			else
-			{
-				fadeToBlack = false;
-			}
+			
 			glClearColor(r, g, b, a);
-			if(fadeToBlack){
-				r -= 0.01f;
-				g -= 0.01f;
-				b -= 0.01f;
-			}else {
-				r -= rChange;
-				g -= gChange;
-				b -= bChange;
-				if(r <= 0 || r > 1){
-					rChange = -rChange;
-				}
-				if(g <= 0 || g > 1){
-					gChange = -gChange;
-				}
-				if(b <= 0 || b > 1){
-					bChange = -bChange;
-				}          
-			}
-			if(r <= 0&& g <= 0 && b<= 0)
-			{
-				glfwSetWindowShouldClose(window, true);
+			glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT); // clear the framebuffer
+			if(dt >= 0){
+				currentScene.update(dt);
 			}
 			glfwSwapBuffers(window); // swap the color buffers
 
 			// Poll for window events. The key callback above will only be
 			// invoked during this call.
 			glfwPollEvents();
+			endTime = Time.getTime();
+			dt = endTime - beginTime;
+			beginTime = endTime;
 		}
-		
-		if(filen.hasNextInt()){
-			int highscore = filen.nextInt();
-			if(spaceCounter < highscore){
-				try {
-					highscore = spaceCounter;
-					FileWriter myWriter = new FileWriter("High_score.txt");
-					myWriter.write( highscore + " Current highscore ");
-					myWriter.close();  // must close manually
-					System.out.println("Successfully wrote to the file.");
-    		} catch (IOException e) {
-      			System.out.println("An error occurred.");
-				}                                                                
-				       
-		}System.out.println("Your score: " + spaceCounter + "\nHighscore: " + highscore);
-		}else{ 
-			int highscore = 0      ;
-			try {	
-					highscore = spaceCounter;
-					FileWriter myWriter = new FileWriter("High_sc       ore.txt");     
-					myWriter.write(  spaceCounter + " Current highscore " );
-					myWriter.close();  // must close manually
-					System.out.println(" Successfully wrote to the file.");              
-    		} catch (IOException e) {
-      			System.out.println("An error occurred.");
-				}
-				System.out.println("Your score: " + spaceCounter + "\nHighscore: " + highscore);
-		}
-		
+		//System.out.println("You held space for " + spaceCounter + " frames");      
 	}
 
-	public static void main(String[] args) throws IOException {
-		
-		File minFil = new File("High_score.txt");
-		minFil.createNewFile();
-		Scanner fil = new Scanner(minFil);
-		new App().run(fil);
+	public static void main(String[] args) {
+		new App().run();
 	}
 
 }
