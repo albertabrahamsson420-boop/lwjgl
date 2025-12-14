@@ -1,13 +1,22 @@
 package com.example;
-
+import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.GL_FALSE;
+import static org.lwjgl.opengl.GL11.GL_FLOAT;
+import static org.lwjgl.opengl.GL11.GL_TRIANGLES;
+import static org.lwjgl.opengl.GL11.GL_UNSIGNED_INT;
+import static org.lwjgl.opengl.GL11.glDrawElements;
+import static org.lwjgl.opengl.GL15.GL_ARRAY_BUFFER;
+import static org.lwjgl.opengl.GL15.GL_ELEMENT_ARRAY_BUFFER;
+import static org.lwjgl.opengl.GL15.GL_STATIC_DRAW;
+import static org.lwjgl.opengl.GL15.glBindBuffer;
+import static org.lwjgl.opengl.GL15.glBufferData;
+import static org.lwjgl.opengl.GL15.glGenBuffers;
 import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.opengl.GL30.*; // VAOs
 import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 
 import org.lwjgl.BufferUtils;
-
-import static org.lwjgl.opengl.GL15.*; // VBOs
 
 public class LevelEditorScene extends Scene{
     private String vertexShaderSource = 
@@ -36,26 +45,35 @@ public class LevelEditorScene extends Scene{
     private int vertexID, fragmentID, shaderProgram;
     private float[] vertexArray = {
         //position                         //color
-         0.5f,-0.5f, 0.0f,                 1.0f, 0.0f, 0.0f, 1.0f,
-        -0.5f, 0.5f, 0.0f,                  0.0f, 1.0f, 0.0f, 1.0f,
-         0.5f, 0.5f, 0.0f,                  0.0f, 0.0f, 1.0f, 1.0f,
-        -0.5f,-0.5f, 0.0f,                  1.0f, 1.0f, 0.0f, 1.0f
+        0.0f,-0.3f, 0.0f,                  0.0f, 1.0f, 0.0f, 0.5f,
+        -0.4f, 0.3f, 0.0f,                  0.0f, 1.0f, 1.0f, 0.5f,
+         0.0f, 0.3f, 0.0f,                  1.0f, 0.0f, 1.0f, 1.0f,
+        -0.4f,-0.3f, 0.0f,                  0.0f, 1.0f, 0.0f, 1.0f,
+        0.4f,-0.2f, 0.0f,                  0.0f, 1.0f, 0.0f, 1.0f,
+        0.2f, 0.2f, 0.0f,                  0.0f, 1.0f, 1.0f, 0.5f,
+         0.4f, 0.2f, 0.0f,                  1.0f, 0.0f, 1.0f, 1.0f,
+        0.2f,-0.2f, 0.0f,                  0.0f, 0.0f, 0.0f, 1.0f         
     };
     // IMPORTANT: Must be in counter-clockwise order
     private int[] elementArray = {
         /*
-                    x 0          x 2
+                    x 1          x 2
 
 
 
 
-                    x 3          x 1
+                    x 3          x 0
         
         */
         2, 1, 0, //top right triangle
-        0, 1, 3 // bottom left triangle
+        0, 1, 3, // bottom left triangle
+        6, 5, 4, //top right triangle
+        4, 5, 7
 
     };
+    FloatBuffer vertexBuffer;
+    float xChange = 0.01f;
+    float yChange = 0.01f;
     private int vaoID,vboID, eboID;
     public LevelEditorScene(){
 
@@ -74,7 +92,7 @@ public class LevelEditorScene extends Scene{
             System.out.println("" + glGetShaderInfoLog(vertexID, len));
             assert false : "";
         }
-          fragmentID = glCreateShader(GL_FRAGMENT_SHADER);
+        fragmentID = glCreateShader(GL_FRAGMENT_SHADER);
         glShaderSource(fragmentID,fragmentShaderSource);
         glCompileShader(fragmentID);
         
@@ -103,7 +121,7 @@ public class LevelEditorScene extends Scene{
         vaoID = glGenVertexArrays();
         glBindVertexArray(vaoID);
         // create a float buffer of vertices 
-        FloatBuffer vertexBuffer = BufferUtils.createFloatBuffer(vertexArray.length);
+        vertexBuffer = BufferUtils.createFloatBuffer(vertexArray.length);
         vertexBuffer.put(vertexArray).flip();
 
         //create vbo upload vertex buffer
@@ -136,13 +154,59 @@ public class LevelEditorScene extends Scene{
        glUseProgram(shaderProgram);
        //bind the vao
        glBindVertexArray(vaoID);
-
+       
        //enable vertex attributes pointers
        glEnableVertexAttribArray(0);
-       glEnableVertexAttribArray(1);
+       glEnableVertexAttribArray(1);  
+    /*if(vertexArray[0] >= 1){
+        xChange = -xChange;
+    }else if(vertexArray[7] <= -1){
+        xChange = -xChange;
+    }
+    if(vertexArray[8] >= 1){
+        yChange = -yChange;
+    }else if(vertexArray[1] <= -1){
+        yChange = -yChange;
+    }
+       vertexArray[0]  += xChange;
+       vertexArray[1]  += yChange;
+       vertexArray[7]  += xChange;
+       vertexArray[8]  += yChange; 
+       vertexArray[14] += xChange;
+       vertexArray[15] += yChange;
+       vertexArray[21] += xChange;
+       vertexArray[22] += yChange;
+       */
+       if(KeyListener.isKeyPressed(GLFW_KEY_D)){
+        vertexArray[0]  += xChange;
+        vertexArray[7]  += xChange;
+        vertexArray[14] += xChange;
+        vertexArray[21] += xChange;
+       }
+       if(KeyListener.isKeyPressed(GLFW_KEY_A)){
+        vertexArray[0]  -= xChange;
+        vertexArray[7]  -= xChange;
+        vertexArray[14] -= xChange;
+        vertexArray[21] -= xChange;
+       }
+       if(KeyListener.isKeyPressed(GLFW_KEY_W)){
+        vertexArray[1]  += yChange;
+        vertexArray[8]  += yChange;
+        vertexArray[15] += yChange;
+        vertexArray[22] += yChange;
+       }
+       if(KeyListener.isKeyPressed(GLFW_KEY_S)){
+        vertexArray[1]  -= yChange;
+        vertexArray[8]  -= yChange;
+        vertexArray[15] -= yChange;
+        vertexArray[22] -= yChange;
+       }
+       
+       vertexBuffer.put(vertexArray).flip();
 
-
-       glDrawElements(GL_TRIANGLES,elementArray.length,  GL_UNSIGNED_INT, 0);
+    //glBindBuffer(GL_ARRAY_BUFFER, vboID);
+    glBufferData(GL_ARRAY_BUFFER, vertexBuffer, GL_STATIC_DRAW);
+    glDrawElements(GL_TRIANGLES,elementArray.length ,  GL_UNSIGNED_INT, 0);
 
        //unbind everything
        glDisableVertexAttribArray(0);
