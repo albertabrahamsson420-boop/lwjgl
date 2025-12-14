@@ -8,6 +8,10 @@ import java.nio.*;
 
 import static org.lwjgl.glfw.Callbacks.*;
 import static org.lwjgl.glfw.GLFW.*;
+import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
+import static org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT;
+import static org.lwjgl.opengl.GL11.glClear;
+import static org.lwjgl.opengl.GL11.glClearColor;
 import static org.lwjgl.opengl.GL20.*;
 import static org.lwjgl.system.MemoryStack.*;
 import static org.lwjgl.system.MemoryUtil.*;
@@ -18,7 +22,7 @@ public class App {
 	private long window;
 	private String title;
 	public static float r = 1,g = 1,b = 1,a = 1;
-	
+	public static float ratio;
 	//private float rChange = 0.03f,gChange = 0.02f,bChange = 0.01f;
 	//private int spaceCounter = 0;
 	
@@ -96,6 +100,7 @@ public class App {
 				(vidmode.width() - pWidth.get(0)) / 2,
 				(vidmode.height() - pHeight.get(0)) / 2
 			);
+			ratio =  (float)vidmode.height() / vidmode.width();
 		} // the stack frame is popped automatically
         glfwSetCursorPosCallback(window, MouseListener::mousePosCallback);
         glfwSetMouseButtonCallback(window, MouseListener::mouseButtonCallback);

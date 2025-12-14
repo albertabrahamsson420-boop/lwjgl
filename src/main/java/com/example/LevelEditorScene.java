@@ -178,16 +178,16 @@ public class LevelEditorScene extends Scene{
        vertexArray[22] += yChange;
        */
        if(KeyListener.isKeyPressed(GLFW_KEY_D)){
-        vertexArray[0]  += xChange;
-        vertexArray[7]  += xChange;
-        vertexArray[14] += xChange;
-        vertexArray[21] += xChange;
+        vertexArray[0]  += xChange * App.ratio;
+        vertexArray[7]  += xChange * App.ratio;
+        vertexArray[14] += xChange * App.ratio;
+        vertexArray[21] += xChange * App.ratio;
        }
        if(KeyListener.isKeyPressed(GLFW_KEY_A)){
-        vertexArray[0]  -= xChange;
-        vertexArray[7]  -= xChange;
-        vertexArray[14] -= xChange;
-        vertexArray[21] -= xChange;
+        vertexArray[0]  -= xChange * App.ratio;
+        vertexArray[7]  -= xChange * App.ratio;
+        vertexArray[14] -= xChange * App.ratio;
+        vertexArray[21] -= xChange * App.ratio;
        }
        if(KeyListener.isKeyPressed(GLFW_KEY_W)){
         vertexArray[1]  += yChange;
